@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Members | Gym Core</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments :: sidebar('members')}"></div>
+    <main class="main-content">
+        <div th:replace="~{fragments :: topbar('Members')}"></div>
+        <div th:replace="~{fragments :: alerts}"></div>
+        <section class="page-content">
+            <div class="welcome-row"><div><div class="eyebrow">MEMBER DIRECTORY</div><h2>All members</h2><p class="muted">Manage profiles, membership access and QR codes.</p></div><a class="btn btn-primary" th:href="@{/admin/members/new}">＋ Add member</a></div>
+            <section class="panel">
+                <form class="filter-bar" th:action="@{/admin/members}" method="get">
+                    <div class="search-box"><span>⌕</span><input type="search" name="q" th:value="${q}" placeholder="Search name, phone or member ID"></div>
+                    <select name="status" aria-label="Filter members by status">
+                        <option value="all" th:selected="${status == 'all'}">All statuses</option>
+                        <option value="active" th:selected="${status == 'active'}">Active</option>
+                        <option value="expired" th:selected="${status == 'expired'}">Expired</option>
+                        <option value="paused" th:selected="${status == 'paused'}">Paused</option>
+                    </select>
+                    <button class="btn btn-secondary" type="submit">Filter</button>
+                    <a class="btn btn-ghost" th:href="@{/admin/members}">Reset</a>
+                </form>
+                <div class="table-meta"><span><strong th:text="${#lists.size(members)}">0</strong> members found</span><span class="muted">Select a member to view their QR and renew access.</span></div>
+                <div th:if="${#lists.isEmpty(members)}" class="empty-state"><div class="empty-icon">♙</div><strong>No members found</strong><p>Try a different search or add your first member.</p><a class="btn btn-primary" th:href="@{/admin/members/new}">Add member</a></div>
+                <div th:unless="${#lists.isEmpty(members)}" class="table-wrap">
+                    <table><thead><tr><th>MEMBER</th><th>PLAN</th><th>START DATE</th><th>VALID UNTIL</th><th>STATUS</th><th></th></tr></thead>
+                        <tbody><tr th:each="member : ${members}">
+                            <td><div class="member-cell"><span class="mini-avatar" th:text="${#strings.substring(member.name,0,1).toUpperCase()}">M</span><div><strong th:text="${member.name}">Member name</strong><small th:text="${member.phone}">Phone</small></div></div></td>
+                            <td><span class="plan-chip" th:text="${member.planName}">Monthly</span></td>
+                            <td th:text="${#temporals.format(member.startDate,'dd MMM yyyy')}">Date</td>
+                            <td th:text="${#temporals.format(member.validUntil,'dd MMM yyyy')}">Date</td>
+                            <td><span class="status-pill" th:classappend="${member.getMembershipStatus(today) == 'Active'} ? ' status-active' : (${member.getMembershipStatus(today) == 'Expired'} ? ' status-expired' : ' status-paused')" th:text="${member.getMembershipStatus(today)}">Active</span></td>
+                            <td class="align-right"><a class="table-link" th:href="@{/admin/members/{id}(id=${member.id})}">Manage →</a></td>
+                        </tr></tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+</body>
+</html>

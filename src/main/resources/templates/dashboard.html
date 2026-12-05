@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard | Gym Core</title><link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments :: sidebar('dashboard')}"></div>
+    <main class="main-content">
+        <div th:replace="~{fragments :: topbar('Dashboard')}"></div>
+        <div th:replace="~{fragments :: alerts}"></div>
+        <section class="page-content">
+            <div class="welcome-row">
+                <div><div class="eyebrow">OVERVIEW</div><h2>Your gym at a glance</h2><p class="muted">Track memberships, renewals and daily check-ins.</p></div>
+                <a class="btn btn-primary" th:href="@{/admin/members/new}"><span>＋</span> Add member</a>
+            </div>
+            <div class="stats-grid">
+                <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-green">♙</span><span class="stat-label">TOTAL MEMBERS</span></div><div class="stat-value" th:text="${total}">0</div><div class="stat-foot">All registered members</div></article>
+                <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue">✓</span><span class="stat-label">ACTIVE MEMBERS</span></div><div class="stat-value" th:text="${active}">0</div><div class="stat-foot">Valid membership today</div></article>
+                <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange">◷</span><span class="stat-label">EXPIRING SOON</span></div><div class="stat-value" th:text="${expiringSoon}">0</div><div class="stat-foot">Within the next 7 days</div></article>
+                <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple">▣</span><span class="stat-label">TODAY'S CHECK-INS</span></div><div class="stat-value" th:text="${todayCount}">0</div><div class="stat-foot">Attendance recorded today</div></article>
+            </div>
+
+            <div class="content-grid">
+                <section class="panel panel-wide">
+                    <div class="panel-heading"><div><h3>Recent attendance</h3><p class="muted">Latest member check-ins</p></div><a class="text-link" th:href="@{/admin/reports}">View report →</a></div>
+                    <div th:if="${#lists.isEmpty(recentAttendance)}" class="empty-state"><div class="empty-icon">◷</div><strong>No attendance yet</strong><p>Member check-ins will appear here.</p></div>
+                    <div th:unless="${#lists.isEmpty(recentAttendance)}" class="table-wrap">
+                        <table><thead><tr><th>MEMBER</th><th>DATE</th><th>TIME</th><th>PLAN</th></tr></thead>
+                            <tbody><tr th:each="record : ${recentAttendance}">
+                                <td><div class="member-cell"><span class="mini-avatar" th:text="${#strings.substring(record.member.name,0,1).toUpperCase()}">M</span><div><strong th:text="${record.member.name}">Member</strong><small th:text="${record.member.phone}">Phone</small></div></div></td>
+                                <td th:text="${#temporals.format(record.attendanceDate,'dd MMM yyyy')}">Date</td>
+                                <td th:text="${#temporals.format(record.attendedAt,'hh:mm a')}">Time</td>
+                                <td><span class="plan-chip" th:text="${record.member.planName}">Monthly</span></td>
+                            </tr></tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="panel quick-panel">
+                    <div class="panel-heading"><div><h3>Quick actions</h3><p class="muted">Common tasks</p></div></div>
+                    <a class="quick-action" th:href="@{/admin/members/new}"><span class="quick-icon">＋</span><span><strong>Add a member</strong><small>Create profile and attendance QR</small></span><b>→</b></a>
+                    <a class="quick-action" th:href="@{/admin/members(status='expired')}"><span class="quick-icon orange">◷</span><span><strong>Expired memberships</strong><small>Review and renew access</small></span><b>→</b></a>
+                    <a class="quick-action" th:href="@{/admin/reports}"><span class="quick-icon blue">▤</span><span><strong>Attendance report</strong><small>Filter and export check-ins</small></span><b>→</b></a>
+                    <div class="summary-strip"><div><strong th:text="${expired}">0</strong><small>Expired</small></div><div><strong th:text="${paused}">0</strong><small>Paused</small></div></div>
+                </section>
+            </div>
+            <div class="footnote">Attendance codes automatically stop working after the membership expiry date.</div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

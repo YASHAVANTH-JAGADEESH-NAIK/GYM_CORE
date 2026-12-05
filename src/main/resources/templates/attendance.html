@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gym Attendance</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body class="attendance-page">
+<main class="attendance-wrap">
+    <div class="attendance-brand"><span class="brand-mark">G</span><div><strong th:text="${appName}">GYM CORE</strong><small>MEMBER CHECK-IN</small></div></div>
+    <section class="attendance-card">
+        <div class="attendance-symbol">✓</div>
+        <div class="eyebrow">DAILY CHECK-IN</div>
+        <h1>Mark your attendance</h1>
+        <p class="muted">Use your gym QR code or enter your 8-digit attendance code.</p>
+        <div th:if="${attendanceMessage}" class="attendance-result" th:classappend="${attendanceSuccess} ? ' result-success' : ' result-error'">
+            <span th:text="${attendanceSuccess} ? '✓' : '!'">✓</span><p th:text="${attendanceMessage}">Message</p>
+        </div>
+        <div th:if="${member != null and validCode}" class="member-confirm">
+            <div class="member-found"><span class="mini-avatar" th:text="${#strings.substring(member.name,0,1).toUpperCase()}">M</span><div><strong th:text="${member.name}">Member</strong><small th:text="${member.planName + ' membership'}">Monthly membership</small></div></div>
+            <div class="validity-row"><span>Membership valid until</span><strong th:text="${#temporals.format(member.validUntil,'dd MMM yyyy')}">Date</strong></div>
+            <form th:action="@{/attendance}" method="post">
+                <input type="hidden" name="code" th:value="${code}">
+                <button type="submit" class="btn btn-primary btn-full">Confirm attendance <span>→</span></button>
+            </form>
+        </div>
+        <div th:if="${member != null and !validCode}" class="attendance-warning">
+            <strong th:text="${member.getMembershipStatus(today) == 'Expired' ? 'Membership expired' : 'Membership paused'}">Membership inactive</strong>
+            <p th:text="${member.getMembershipStatus(today) == 'Expired' ? 'Please recharge your membership at the gym before checking in.' : 'Please contact the gym administrator to activate your access.'}">Please contact the gym.</p>
+        </div>
+        <form th:if="${member == null}" th:action="@{/attendance}" method="post" class="manual-code-form">
+            <label for="code">Attendance code</label>
+            <input id="code" type="text" name="code" inputmode="numeric" pattern="[0-9]{8}" minlength="8" maxlength="8" placeholder="Enter 8-digit code" autocomplete="one-time-code" required>
+            <button type="submit" class="btn btn-primary btn-full">Continue <span>→</span></button>
+            <p th:if="${!#strings.isEmpty(code)}" class="field-error center-text">Code not found. Please check and try again.</p>
+        </form>
+        <div class="attendance-help">Need help? Please speak to the gym front desk.</div>
+    </section>
+    <div class="login-copyright">Secure member attendance · <span th:text="${appName}">GYM CORE</span></div>
+</main>
+</body>
+</html>

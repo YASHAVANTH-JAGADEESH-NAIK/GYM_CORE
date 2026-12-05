@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reports | Gym Core</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments :: sidebar('reports')}"></div>
+    <main class="main-content">
+        <div th:replace="~{fragments :: topbar('Reports')}"></div>
+        <section class="page-content">
+            <div class="welcome-row"><div><div class="eyebrow">GYM ANALYTICS</div><h2>Reports</h2><p class="muted">Review member status and attendance activity.</p></div>
+                <a class="btn btn-secondary" th:href="@{/admin/reports/export(from=${from},to=${to},q=${q})}">↓ Export CSV</a></div>
+            <div class="stats-grid report-stats">
+                <article class="stat-card"><div class="stat-top"><span class="stat-label">TOTAL MEMBERS</span><span class="stat-icon icon-green">♙</span></div><div class="stat-value" th:text="${totalMembers}">0</div><div class="stat-foot">Registered profiles</div></article>
+                <article class="stat-card"><div class="stat-top"><span class="stat-label">ACTIVE MEMBERS</span><span class="stat-icon icon-blue">✓</span></div><div class="stat-value" th:text="${activeMembers}">0</div><div class="stat-foot">Valid membership today</div></article>
+                <article class="stat-card"><div class="stat-top"><span class="stat-label">EXPIRED MEMBERSHIPS</span><span class="stat-icon icon-orange">◷</span></div><div class="stat-value" th:text="${expiredMembers}">0</div><div class="stat-foot">Require renewal</div></article>
+                <article class="stat-card"><div class="stat-top"><span class="stat-label">CHECK-INS IN RANGE</span><span class="stat-icon icon-purple">▣</span></div><div class="stat-value" th:text="${attendanceCount}">0</div><div class="stat-foot">Filtered attendance records</div></article>
+            </div>
+            <section class="panel">
+                <div class="panel-heading"><div><h3>Attendance history</h3><p class="muted">Filter by date range or member name / phone.</p></div></div>
+                <form class="report-filter" th:action="@{/admin/reports}" method="get">
+                    <div class="field"><label for="from">From date</label><input id="from" type="date" name="from" th:value="${from}"></div>
+                    <div class="field"><label for="to">To date</label><input id="to" type="date" name="to" th:value="${to}"></div>
+                    <div class="field search-field"><label for="q">Member</label><input id="q" type="search" name="q" th:value="${q}" placeholder="Name or phone"></div>
+                    <button class="btn btn-primary" type="submit">Apply filters</button>
+                </form>
+                <div class="table-meta"><span><strong th:text="${attendanceCount}">0</strong> check-ins</span><span class="muted" th:text="${#temporals.format(from,'dd MMM yyyy') + ' – ' + #temporals.format(to,'dd MMM yyyy')}">Date range</span></div>
+                <div th:if="${#lists.isEmpty(records)}" class="empty-state"><div class="empty-icon">▤</div><strong>No records for this selection</strong><p>Try a different date range or member search.</p></div>
+                <div th:unless="${#lists.isEmpty(records)}" class="table-wrap">
+                    <table><thead><tr><th>DATE</th><th>TIME</th><th>MEMBER</th><th>PHONE</th><th>PLAN</th></tr></thead>
+                        <tbody><tr th:each="record : ${records}">
+                            <td th:text="${#temporals.format(record.attendanceDate,'dd MMM yyyy')}">Date</td>
+                            <td th:text="${#temporals.format(record.attendedAt,'hh:mm a')}">Time</td>
+                            <td><strong th:text="${record.member.name}">Member</strong></td>
+                            <td th:text="${record.member.phone}">Phone</td>
+                            <td><span class="plan-chip" th:text="${record.member.planName}">Monthly</span></td>
+                        </tr></tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="panel member-register-panel">
+                <div class="panel-heading"><div><h3>Member register</h3><p class="muted">Complete list of registered gym members.</p></div><a class="btn btn-secondary" th:href="@{/admin/reports/members-export}">↓ Export members CSV</a></div>
+                <div th:if="${#lists.isEmpty(allMembers)}" class="empty-state"><div class="empty-icon">♙</div><strong>No members registered</strong><p>New member profiles will appear here.</p></div>
+                <div th:unless="${#lists.isEmpty(allMembers)}" class="table-wrap">
+                    <table><thead><tr><th>MEMBER ID</th><th>NAME</th><th>PHONE</th><th>PLAN</th><th>VALID UNTIL</th><th>STATUS</th></tr></thead>
+                        <tbody><tr th:each="member : ${allMembers}">
+                            <td th:text="${'GYM' + #numbers.formatInteger(member.id,5)}">GYM00001</td>
+                            <td><strong th:text="${member.name}">Member</strong></td>
+                            <td th:text="${member.phone}">Phone</td>
+                            <td><span class="plan-chip" th:text="${member.planName}">Monthly</span></td>
+                            <td th:text="${#temporals.format(member.validUntil,'dd MMM yyyy')}">Date</td>
+                            <td><span class="status-pill" th:classappend="${member.getMembershipStatus(today) == 'Active'} ? ' status-active' : (${member.getMembershipStatus(today) == 'Expired'} ? ' status-expired' : ' status-paused')" th:text="${member.getMembershipStatus(today)}">Active</span></td>
+                        </tr></tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+</body>
+</html>

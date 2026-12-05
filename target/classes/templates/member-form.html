@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Add Member | Gym Core</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments :: sidebar('members')}"></div>
+    <main class="main-content">
+        <div th:replace="~{fragments :: topbar('Add member')}"></div>
+        <section class="page-content narrow-content">
+            <div class="breadcrumb"><a th:href="@{/admin/members}">Members</a><span> / </span><span>Add member</span></div>
+            <div class="form-heading"><div><div class="eyebrow">NEW PROFILE</div><h2>Add a gym member</h2><p class="muted">Enter their details and choose the membership period.</p></div></div>
+            <form th:action="@{/admin/members}" th:object="${memberForm}" method="post" class="panel form-panel">
+                <div class="section-title"><span class="section-number">01</span><div><strong>Personal details</strong><small>Basic member information</small></div></div>
+                <div class="form-grid">
+                    <div class="field full"><label for="name">Full name <span>*</span></label><input id="name" th:field="*{name}" type="text" placeholder="e.g. Rahul Kumar" required><small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small></div>
+                    <div class="field"><label for="phone">Phone number <span>*</span></label><input id="phone" th:field="*{phone}" type="tel" placeholder="e.g. 9876543210" required><small class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></small></div>
+                    <div class="field"><label for="email">Email <small>(optional)</small></label><input id="email" th:field="*{email}" type="email" placeholder="name@example.com"><small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small></div>
+                </div>
+                <div class="form-divider"></div>
+                <div class="section-title"><span class="section-number">02</span><div><strong>Membership details</strong><small>Set the plan and access validity</small></div></div>
+                <div class="form-grid">
+                    <div class="field"><label for="startDate">Start date <span>*</span></label><input id="startDate" th:field="*{startDate}" type="date" required><small class="field-error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></small></div>
+                    <div class="field"><label for="durationDays">Membership period <span>*</span></label><select id="durationDays" th:field="*{durationDays}"><option value="30">Monthly · 30 days</option><option value="90">Quarterly · 90 days</option><option value="180">Half-yearly · 180 days</option><option value="365">Yearly · 365 days</option></select><small class="field-error" th:if="${#fields.hasErrors('durationDays')}" th:errors="*{durationDays}"></small></div>
+                </div>
+                <div class="info-note"><span>ⓘ</span><p>A unique 8-digit attendance code and QR code will be generated automatically. Both stop working after the membership expiry date.</p></div>
+                <div class="form-actions"><a class="btn btn-ghost" th:href="@{/admin/members}">Cancel</a><button class="btn btn-primary" type="submit">Create member <span>→</span></button></div>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

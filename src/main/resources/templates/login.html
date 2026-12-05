@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Login | Gym Core</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="login-page">
+<main class="login-wrap">
+    <div class="login-brand"><span class="brand-mark">G</span><span><strong th:text="${appName}">GYM CORE</strong><small>MEMBER MANAGEMENT</small></span></div>
+    <section class="login-card">
+        <div class="login-icon">↗</div>
+        <div class="eyebrow">ADMIN ACCESS</div>
+        <h1>Welcome back</h1>
+        <p class="muted">Sign in to manage your gym members and attendance.</p>
+        <div th:if="${param.error}" class="alert alert-error">Invalid username or password.</div>
+        <div th:if="${param.logout}" class="alert alert-success">You have been signed out.</div>
+        <form th:action="@{/login}" method="post" class="form-stack">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username" placeholder="Enter admin username" required autofocus>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+            <button class="btn btn-primary btn-full" type="submit">Sign in <span>→</span></button>
+        </form>
+        <div class="login-foot">Your gym workspace is protected by admin sign-in.</div>
+    </section>
+    <div class="login-copyright">© <span th:text="${#temporals.year(T(java.time.LocalDate).now())}">2026</span> <span th:text="${appName}">GYM CORE</span></div>
+</main>
+</body>
+</html>

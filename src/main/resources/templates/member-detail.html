@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Member Details | Gym Core</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments :: sidebar('members')}"></div>
+    <main class="main-content">
+        <div th:replace="~{fragments :: topbar('Member details')}"></div>
+        <div th:replace="~{fragments :: alerts}"></div>
+        <section class="page-content">
+            <div class="breadcrumb"><a th:href="@{/admin/members}">Members</a><span> / </span><span th:text="${member.name}">Member</span></div>
+            <div class="detail-heading"><div class="profile-title"><span class="profile-avatar" th:text="${#strings.substring(member.name,0,1).toUpperCase()}">M</span><div><div class="eyebrow">MEMBER PROFILE · #<span th:text="${member.id}">1</span></div><h2 th:text="${member.name}">Member name</h2><p class="muted" th:text="${member.phone}">Phone</p></div></div><span class="status-pill large" th:classappend="${member.getMembershipStatus(today) == 'Active'} ? ' status-active' : (${member.getMembershipStatus(today) == 'Expired'} ? ' status-expired' : ' status-paused')" th:text="${member.getMembershipStatus(today)}">Active</span></div>
+            <div class="detail-grid">
+                <section class="panel">
+                    <div class="panel-heading"><div><h3>Membership information</h3><p class="muted">Current access period</p></div></div>
+                    <div class="info-list">
+                        <div><span>Phone number</span><strong th:text="${member.phone}">Phone</strong></div>
+                        <div><span>Email address</span><strong th:text="${member.email != null ? member.email : 'Not provided'}">Email</strong></div>
+                        <div><span>Plan</span><strong th:text="${member.planName}">Monthly</strong></div>
+                        <div><span>Start date</span><strong th:text="${#temporals.format(member.startDate,'dd MMM yyyy')}">Date</strong></div>
+                        <div><span>Valid until</span><strong th:text="${#temporals.format(member.validUntil,'dd MMM yyyy')}">Date</strong></div>
+                        <div><span>Attendance access</span><strong th:text="${member.enabled ? 'Enabled' : 'Paused'}">Enabled</strong></div>
+                    </div>
+                    <div class="form-divider"></div>
+                    <div class="panel-heading"><div><h3>Membership actions</h3><p class="muted">Renew or temporarily pause attendance access.</p></div></div>
+                    <form th:action="@{/admin/members/{id}/renew(id=${member.id})}" method="post" class="renew-row">
+                        <select name="days" aria-label="Renewal period"><option value="30">Recharge 30 days</option><option value="90">Recharge 90 days</option><option value="180">Recharge 180 days</option><option value="365">Recharge 365 days</option></select>
+                        <button class="btn btn-primary" type="submit">Renew membership</button>
+                    </form>
+                    <form th:action="@{/admin/members/{id}/toggle(id=${member.id})}" method="post" class="toggle-form" th:if="${member.getMembershipStatus(today) != 'Expired'}">
+                        <button class="btn btn-secondary" type="submit" th:text="${member.enabled ? 'Pause attendance code' : 'Activate attendance code'}">Pause attendance code</button>
+                    </form>
+                    <p class="small-help" th:if="${member.getMembershipStatus(today) == 'Expired'}">This membership has expired. Renew it to generate a fresh attendance code.</p>
+                </section>
+                <section class="panel qr-panel">
+                    <div class="panel-heading"><div><h3>Attendance QR code</h3><p class="muted">Member scans this code to check in.</p></div><span class="qr-status-dot"></span></div>
+                    <div class="qr-frame"><img th:src="@{/admin/members/{id}/qr.png(id=${member.id})}" alt="Member attendance QR code"></div>
+                    <div class="code-label">8-DIGIT ATTENDANCE CODE</div>
+                    <div class="attendance-code" th:text="${member.attendanceCode}">00000000</div>
+                    <div class="qr-validity" th:if="${member.getMembershipStatus(today) == 'Active'}"><span class="secure-dot"></span>Valid until <strong th:text="${#temporals.format(member.validUntil,'dd MMM yyyy')}">Date</strong></div>
+                    <div class="qr-validity warning" th:if="${member.getMembershipStatus(today) != 'Active'}">Attendance code is currently inactive</div>
+                    <a class="btn btn-secondary btn-full" th:href="@{/admin/members/{id}/qr.png(id=${member.id})}" target="_blank" rel="noopener">Open QR image ↗</a>
+                    <p class="small-help">The QR opens the gym attendance page. The member can also enter the 8-digit code manually.</p>
+                </section>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
